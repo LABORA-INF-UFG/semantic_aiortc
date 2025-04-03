@@ -10,11 +10,13 @@ from aiortc import (
     RTCPeerConnection,
     RTCSessionDescription,
     VideoStreamTrack,
+    RTCRtpSender,
 )
 from aiortc.contrib.media import MediaBlackhole, MediaPlayer, MediaRecorder
 from aiortc.contrib.signaling import BYE, add_signaling_arguments, create_signaling
 from av import VideoFrame
 
+logger = logging.getLogger(__name__)
 
 class FlagVideoStreamTrack(VideoStreamTrack):
     """
@@ -77,14 +79,30 @@ class FlagVideoStreamTrack(VideoStreamTrack):
 
 
 async def run(pc, player, recorder, signaling, role):
+    
+    def force_codec(pc, sender, forced_codec):
+        if(forced_codec is None):
+            return
+        logger.info("Forcing codec '%s'", forced_codec)
+        kind = forced_codec.split("/")[0]
+        codecs = RTCRtpSender.getCapabilities(kind).codecs
+        logger.debug("Available codecs for %s: %s", kind, [codec.mimeType for codec in codecs])
+        transceiver = next(t for t in pc.getTransceivers() if t.sender == sender)
+        transceiver.setCodecPreferences(
+            [codec for codec in codecs if codec.mimeType == forced_codec]
+        )
+    
     def add_tracks():
         if player and player.audio:
-            pc.addTrack(player.audio)
+            audio_sender = pc.addTrack(player.audio)
+            force_codec(pc, audio_sender, args.audio_codec)
 
         if player and player.video:
-            pc.addTrack(player.video)
+            video_sender = pc.addTrack(player.video)
+            force_codec(pc, video_sender, args.video_codec)
         else:
-            pc.addTrack(FlagVideoStreamTrack())
+            video_sender = pc.addTrack(FlagVideoStreamTrack())
+            force_codec(pc, video_sender, args.video_codec)
 
     @pc.on("track")
     def on_track(track):
@@ -98,6 +116,7 @@ async def run(pc, player, recorder, signaling, role):
         # send offer
         add_tracks()
         await pc.setLocalDescription(await pc.createOffer())
+        logger.debug("Local SDP after forcing codec:\n%s", pc.localDescription.sdp)  # Log local SDP
         await signaling.send(pc.localDescription)
 
     # consume signaling
@@ -106,6 +125,7 @@ async def run(pc, player, recorder, signaling, role):
 
         if isinstance(obj, RTCSessionDescription):
             await pc.setRemoteDescription(obj)
+            logger.debug("Remote SDP:\n%s", pc.remoteDescription.sdp)  # Log remote SDP
             await recorder.start()
 
             if obj.type == "offer":
@@ -126,6 +146,13 @@ if __name__ == "__main__":
     parser.add_argument("--play-from", help="Read the media from a file and sent it.")
     parser.add_argument("--record-to", help="Write received media to a file.")
     parser.add_argument("--verbose", "-v", action="count")
+    # Add specific codec arguments
+    parser.add_argument(
+        "--audio-codec", help="Force a specific audio codec (e.g. audio/opus)"
+    )
+    parser.add_argument(
+        "--video-codec", help="Force a specific video codec (e.g. video/H264)"
+    )
     add_signaling_arguments(parser)
     args = parser.parse_args()
 
