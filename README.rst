@@ -92,6 +92,74 @@ The easiest way to install ``aiortc`` is to run:
 
     pip install aiortc
 
+Building from source
+--------------------
+
+To build from source you will need to install a couple of libraries. In this guide used ``Ubuntu 24.04`` and ``Python 3.12.3``. Anaconda was used to manage the python environment.
+
+Install OS dependencies:
+
+.. code:: bash
+
+    apt-get install -y libavdevice-dev libavfilter-dev libopus-dev libvpx-dev pkg-config libsrtp2-dev ffmpeg
+
+
+Install Anaconda:
+
+- Get the lastest installation file at `Anaconda Distribution page`_.
+
+- Install the ``.sh`` file:
+.. code:: bash
+
+    bash Anaconda3-2024.10-1-Linux-x86_64.sh
+
+Create and activate conda environment:
+
+.. code:: bash
+
+    conda create -n aiortc python=3.12.3
+    conda activate aiortc
+
+Clone and install aiortc from source:
+
+.. code:: bash
+
+    git clone https://github.com/LABORA-INF-UFG/semantic_aiortc.git
+    cd semantic_aiortc/
+    python3 setup.py install
+
+Install remaining packages:
+
+.. code:: bash
+
+    python3 -m pip install opencv-python==4.11.0.86 pillow==11.1.0 yt-dlp==2025.3.31
+
+.. _Anaconda Distribution page: https://www.anaconda.com/products/distribution
+
+Test installation
+~~~~~~~~~~~~~~~~~
+Run ``videostream-cli`` example to validate aiortc installation.
+
+Get a sample video to use as input:
+
+.. code:: bash
+
+    yt-dlp -f "bestvideo[ext=mp4]+bestaudio[ext=m4a]" "https://youtu.be/krDWc30PAGg" -o "input.mp4"
+
+Run the ``offer`` with the downloaded video as input:
+
+.. code:: bash
+
+    python3 cli.py offer --signaling-path /tmp/test.sock --signaling unix-socket --play-from input.mp4
+
+On a different terminal instance, run the ``answer`` with the output video name:
+
+.. code:: bash
+
+    python3 cli.py answer --signaling-path /tmp/test.sock --signaling unix-socket --record-to output.mp4
+
+It is possible to select specific codecs to stream. Check the options with ``python3 cli.py --help``.
+
 License
 -------
 
