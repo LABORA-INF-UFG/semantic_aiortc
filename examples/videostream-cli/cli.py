@@ -14,6 +14,7 @@ from aiortc import (
 )
 from aiortc.contrib.media import MediaBlackhole, MediaPlayer, MediaRecorder
 from aiortc.contrib.signaling import BYE, add_signaling_arguments, create_signaling
+from aiortc.custom.extractframestrack import ExtractFramesTrack
 from av import VideoFrame
 
 logger = logging.getLogger(__name__)
@@ -107,7 +108,22 @@ async def run(pc, player, recorder, signaling, role):
     @pc.on("track")
     def on_track(track):
         print("Receiving %s" % track.kind)
-        recorder.addTrack(track)
+
+        # Handle video tracks and extract frames if role is "answer"
+        if track.kind == "video":
+            if role == "answer":
+                if args.extract_frames:
+                    extract_frames_track = ExtractFramesTrack(track, output_dir=args.extract_frames)
+                    recorder.addTrack(extract_frames_track)
+                else:
+                    print("No directory specified for frame extraction. Using default.")
+            else:
+                if args.extract_frames:
+                    print("The --extract-frames option is only valid for the 'answer' role.")
+                recorder.addTrack(track)
+        else:
+            # Add audio tracks directly to the recorder
+            recorder.addTrack(track)
 
     # connect signaling
     await signaling.connect()
@@ -152,6 +168,9 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--video-codec", help="Force a specific video codec (e.g. video/H264)"
+    )
+    parser.add_argument(
+        "--extract-frames", help="Extract received frames to the specified directory", default="output_frames"
     )
     add_signaling_arguments(parser)
     args = parser.parse_args()
