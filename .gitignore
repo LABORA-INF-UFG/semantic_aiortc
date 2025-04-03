@@ -23,3 +23,4 @@ venv.bak/
 /examples/videostream-cli/videos
 /examples/videostream-cli/*.mp4
 /examples/videostream-cli/*.webm
+*.png
