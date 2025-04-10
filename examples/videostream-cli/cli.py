@@ -2,6 +2,7 @@ import argparse
 import asyncio
 import logging
 import math
+import os
 
 import cv2
 import numpy
@@ -16,6 +17,8 @@ from aiortc.contrib.media import MediaBlackhole, MediaPlayer, MediaRecorder
 from aiortc.contrib.signaling import BYE, add_signaling_arguments, create_signaling
 from aiortc.custom.extractframestrack import ExtractFramesTrack
 from av import VideoFrame
+
+from trafficcontrol import set_bandwidth_limit, set_network_delay, clear_traffic_control  # Import traffic control functions
 
 logger = logging.getLogger(__name__)
 
@@ -80,9 +83,8 @@ class FlagVideoStreamTrack(VideoStreamTrack):
 
 
 async def run(pc, player, recorder, signaling, role):
-    
     def force_codec(pc, sender, forced_codec):
-        if(forced_codec is None):
+        if forced_codec is None:
             return
         logger.info("Forcing codec '%s'", forced_codec)
         kind = forced_codec.split("/")[0]
@@ -92,7 +94,7 @@ async def run(pc, player, recorder, signaling, role):
         transceiver.setCodecPreferences(
             [codec for codec in codecs if codec.mimeType == forced_codec]
         )
-    
+
     def add_tracks():
         if player and player.audio:
             audio_sender = pc.addTrack(player.audio)
@@ -125,6 +127,13 @@ async def run(pc, player, recorder, signaling, role):
             # Add audio tracks directly to the recorder
             recorder.addTrack(track)
 
+    # Apply traffic control rules
+    if args.interface:
+        if args.bandwidth:
+            set_bandwidth_limit(args.interface, args.bandwidth)
+        if args.delay:
+            set_network_delay(args.interface, args.delay)
+
     # connect signaling
     await signaling.connect()
 
@@ -136,24 +145,29 @@ async def run(pc, player, recorder, signaling, role):
         await signaling.send(pc.localDescription)
 
     # consume signaling
-    while True:
-        obj = await signaling.receive()
+    try:
+        while True:
+            obj = await signaling.receive()
 
-        if isinstance(obj, RTCSessionDescription):
-            await pc.setRemoteDescription(obj)
-            logger.debug("Remote SDP:\n%s", pc.remoteDescription.sdp)  # Log remote SDP
-            await recorder.start()
+            if isinstance(obj, RTCSessionDescription):
+                await pc.setRemoteDescription(obj)
+                logger.debug("Remote SDP:\n%s", pc.remoteDescription.sdp)  # Log remote SDP
+                await recorder.start()
 
-            if obj.type == "offer":
-                # send answer
-                add_tracks()
-                await pc.setLocalDescription(await pc.createAnswer())
-                await signaling.send(pc.localDescription)
-        elif isinstance(obj, RTCIceCandidate):
-            await pc.addIceCandidate(obj)
-        elif obj is BYE:
-            print("Exiting")
-            break
+                if obj.type == "offer":
+                    # send answer
+                    add_tracks()
+                    await pc.setLocalDescription(await pc.createAnswer())
+                    await signaling.send(pc.localDescription)
+            elif isinstance(obj, RTCIceCandidate):
+                await pc.addIceCandidate(obj)
+            elif obj is BYE:
+                print("Exiting")
+                break
+    finally:
+        # Clear traffic control rules
+        if args.interface:
+            clear_traffic_control(args.interface)
 
 
 if __name__ == "__main__":
@@ -171,6 +185,15 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--extract-frames", help="Extract received frames to the specified directory", default="output_frames"
+    )
+    parser.add_argument(
+        "--interface", help="Network interface to apply traffic control rules"
+    )
+    parser.add_argument(
+        "--bandwidth", help="Set bandwidth limit (e.g., 1mbit, 500kbit)"
+    )
+    parser.add_argument(
+        "--delay", help="Set network delay (e.g., 100ms, 200ms)"
     )
     add_signaling_arguments(parser)
     args = parser.parse_args()
@@ -204,6 +227,9 @@ if __name__ == "__main__":
                 recorder=recorder,
                 signaling=signaling,
                 role=args.role,
+                interface=args.interface,
+                bandwidth=args.bandwidth,
+                delay=args.delay,
             )
         )
     except KeyboardInterrupt:
