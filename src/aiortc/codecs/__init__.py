@@ -14,6 +14,7 @@ from .g711 import PcmaDecoder, PcmaEncoder, PcmuDecoder, PcmuEncoder
 from .h264 import H264Decoder, H264Encoder, h264_depayload
 from .opus import OpusDecoder, OpusEncoder
 from .vpx import Vp8Decoder, Vp8Encoder, vp8_depayload
+from aiortc.custom.customvp8encoder import CustomVp8Encoder
 
 PCMU_CODEC = RTCRtpCodecParameters(
     mimeType="audio/PCMU", clockRate=8000, channels=1, payloadType=0
@@ -167,7 +168,9 @@ def get_encoder(codec: RTCRtpCodecParameters) -> Encoder:
     elif mimeType == "video/h264":
         return H264Encoder()
     elif mimeType == "video/vp8":
-        return Vp8Encoder()
+        # return Vp8Encoder()
+        # Add our custom encoder
+        return CustomVp8Encoder()
     else:
         raise ValueError(f"No encoder found for MIME type `{mimeType}`")
 

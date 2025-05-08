@@ -21,11 +21,13 @@ class ExtractFramesTrack(MediaStreamTrack):
 
         # Save the frame as a PNG image
         if isinstance(frame, VideoFrame):
-            self.frame_counter += 1
-            image = frame.to_image()  # Convert to PIL Image
-            filename = os.path.join(self.output_dir, f"frame_{self.frame_counter}.png")
-            image.save(filename)
-            print(f"Saved frame as {filename}")
+            try:
+                filename = os.path.join(self.output_dir, f"frame_{self.frame_counter}.png")
+                frame.to_image().save(filename)
+                print(f"Saved frame as {filename}")
+                self.frame_counter += 1
+            except Exception as e:
+                print(f"Failed to save frame: {e}")
 
         # Return the frame for further processing
         return frame

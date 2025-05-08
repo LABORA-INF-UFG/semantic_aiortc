@@ -16,6 +16,8 @@ from aiortc import (
 from aiortc.contrib.media import MediaBlackhole, MediaPlayer, MediaRecorder
 from aiortc.contrib.signaling import BYE, add_signaling_arguments, create_signaling
 from aiortc.custom.extractframestrack import ExtractFramesTrack
+from aiortc.custom.customvp8encoder import CustomVp8Encoder
+
 from av import VideoFrame
 
 from trafficcontrol import set_bandwidth_limit, set_network_delay, clear_traffic_control  # Import traffic control functions
@@ -113,21 +115,21 @@ async def run(pc, player, recorder, signaling, role):
 
         # Handle video tracks and extract frames if role is "answer"
         if track.kind == "video":
-            if role == "answer":
-                if args.extract_frames:
-                    extract_frames_track = ExtractFramesTrack(track, output_dir=args.extract_frames)
-                    recorder.addTrack(extract_frames_track)
-                else:
-                    print("No directory specified for frame extraction. Using default.")
-            else:
-                if args.extract_frames:
-                    print("The --extract-frames option is only valid for the 'answer' role.")
-                recorder.addTrack(track)
+
+            if args.extract_frames:
+                if role == "offer":
+                     CustomVp8Encoder.SAVE_FRAMES = args.extract_frames
+                elif role == "answer":
+                    ef_track = ExtractFramesTrack(track, output_dir=args.extract_frames)
+                    recorder.addTrack(ef_track)
         else:
             # Add audio tracks directly to the recorder
             recorder.addTrack(track)
 
-    # Apply traffic control rules
+    # Set up the encoder SAVE_FRAMES option
+    CustomVp8Encoder.SAVE_FRAMES = (role == "offer" and args.extract_frames is not None)
+
+    # Apply traffic control rules (not tested yet)
     if args.interface:
         if args.bandwidth:
             set_bandwidth_limit(args.interface, args.bandwidth)
@@ -184,7 +186,7 @@ if __name__ == "__main__":
         "--video-codec", help="Force a specific video codec (e.g. video/H264)"
     )
     parser.add_argument(
-        "--extract-frames", help="Extract received frames to the specified directory", default="output_frames"
+        "--extract-frames", help="Extract received frames to the specified directory"
     )
     parser.add_argument(
         "--interface", help="Network interface to apply traffic control rules"
@@ -227,9 +229,6 @@ if __name__ == "__main__":
                 recorder=recorder,
                 signaling=signaling,
                 role=args.role,
-                interface=args.interface,
-                bandwidth=args.bandwidth,
-                delay=args.delay,
             )
         )
     except KeyboardInterrupt:
