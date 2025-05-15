@@ -1,0 +1,20 @@
+version: '3.8'
+
+services:
+  offer:
+    build: .
+    container_name: offer
+    volumes:
+      - .:/workspace
+    working_dir: /workspace/examples/videostream-cli
+    tty: true
+    stdin_open: true
+
+  answer:
+    build: .
+    container_name: answer
+    volumes:
+      - .:/workspace
+    working_dir: /workspace/examples/videostream-cli
+    tty: true
+    stdin_open: true
