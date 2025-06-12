@@ -1,6 +1,7 @@
 *.egg-info
 *.pyc
 *.so
+*:Zone.Identifier
 .coverage
 .eggs
 .idea
@@ -24,3 +25,6 @@ venv.bak/
 /examples/videostream-cli/*.mp4
 /examples/videostream-cli/*.webm
 *.png
+
+# Models
+src/aiortc/custom/models/srgan/

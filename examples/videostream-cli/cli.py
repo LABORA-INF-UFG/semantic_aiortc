@@ -16,6 +16,7 @@ from aiortc import (
 from aiortc.contrib.media import MediaBlackhole, MediaPlayer, MediaRecorder
 from aiortc.contrib.signaling import BYE, add_signaling_arguments, create_signaling
 from aiortc.custom.extractframestrack import ExtractFramesTrack
+from aiortc.custom.upscaleframestrack import UpscaleFramesTrack
 from aiortc.custom.customvp8encoder import CustomVp8Encoder
 
 from av import VideoFrame
@@ -122,13 +123,19 @@ async def run(pc, player, recorder, signaling, role):
                 elif role == "answer":
                     ef_track = ExtractFramesTrack(track, output_dir=args.extract_frames)
                     recorder.addTrack(ef_track)
+            
+            if role == "answer":
+                # Add upscaler track
+                up_track = UpscaleFramesTrack(track)
+                recorder.addTrack(up_track)
+
         else:
             # Add audio tracks directly to the recorder
             recorder.addTrack(track)
 
     # Set up the encoder SAVE_FRAMES option
     CustomVp8Encoder.SAVE_FRAMES = (role == "offer" and args.extract_frames is not None)
-
+    CustomVp8Encoder.ROLE = role
     # Apply traffic control rules (not tested yet)
     if args.interface:
         if args.bandwidth:
