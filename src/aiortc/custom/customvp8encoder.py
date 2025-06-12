@@ -9,7 +9,7 @@ class CustomVp8Encoder(Vp8Encoder):
     ROLE = None
     SAVE_FRAMES = None
     FRAME_NUMBER = 0
-    RESIZE_TO = (64, 64)  # (width, height)
+    RESIZE_TO = None #(64, 64)  # (width, height)
 
     def resize_frame(self, frame):
         if not isinstance(frame, VideoFrame) or not self.RESIZE_TO:
@@ -26,8 +26,7 @@ class CustomVp8Encoder(Vp8Encoder):
         return new_frame
 
     def encode(self, frame, force_keyframe=False):
-        # resize offer frames
-        if(self.ROLE == "offer"):
+        if(self.RESIZE_TO):
             frame = self.resize_frame(frame)
 
         if self.SAVE_FRAMES:

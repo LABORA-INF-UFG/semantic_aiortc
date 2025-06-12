@@ -196,6 +196,9 @@ if __name__ == "__main__":
         "--extract-frames", help="Extract received frames to the specified directory"
     )
     parser.add_argument(
+        "--resize-to", help="Resize input video to width, height (e.g., 64x64)"
+    )
+    parser.add_argument(
         "--interface", help="Network interface to apply traffic control rules"
     )
     parser.add_argument(
@@ -225,6 +228,13 @@ if __name__ == "__main__":
         recorder = MediaRecorder(args.record_to)
     else:
         recorder = MediaBlackhole()
+
+    if args.resize_to:
+        try:
+            width, height = map(int, args.resize_to.lower().split('x'))
+            CustomVp8Encoder.RESIZE_TO = (width, height)
+        except Exception as e:
+            raise ValueError(f"Invalid format for --resize-to (expected WIDTHxHEIGHT): {args.resize_to}") from e
 
     # run event loop
     loop = asyncio.get_event_loop()
