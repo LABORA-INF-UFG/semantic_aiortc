@@ -53,3 +53,18 @@ If you want to recording the received video you can run one of the following:
 
    $ python cli.py answer --record-to video.mp4
    $ python cli.py answer --record-to video-%3d.png
+
+Command example
+------------------
+
+At sender side, run:
+
+.. code-block:: console
+
+   $ python3 cli.py offer --play-from input.mp4 --extract-frames sent_frames --signaling unix-socket --signaling-path /tmp/test.sock --resize-to 64x64
+
+At receiver side, run:
+
+.. code-block:: console
+
+   $ python3 cli.py answer --record-to output.mp4 --extract-frames received_frames --signaling unix-socket --signaling-path /tmp/test.sock
