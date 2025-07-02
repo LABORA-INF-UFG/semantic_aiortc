@@ -54,6 +54,12 @@ If you want to recording the received video you can run one of the following:
    $ python cli.py answer --record-to video.mp4
    $ python cli.py answer --record-to video-%3d.png
 
+Check the full list of options with:
+.. code-block:: console
+
+   $ python cli.py --help
+
+
 Command example
 ------------------
 

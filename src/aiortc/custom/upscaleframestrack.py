@@ -23,7 +23,7 @@ class UpscaleFramesTrack(MediaStreamTrack):
         self.frame_counter = 0
         # Init SRGAN model
         self.srgan = SRGAN()
-        self.srgan.generator.load_weights("/home/elton/Repositories/aiortc/src/aiortc/custom/models/srgan/saved_model/generator_final.weights.h5")
+        self.srgan.generator.load_weights("/home/elton/Repositories/aiortc/src/aiortc/custom/models/srgan/saved_model/generator_final_64x64.weights.h5")
 
     async def recv(self) -> VideoFrame:
         # Receive the next frame from the original track
