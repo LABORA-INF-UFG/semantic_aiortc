@@ -52,6 +52,7 @@ Clone and install aiortc from source:
 
     git clone https://github.com/LABORA-INF-UFG/semantic_aiortc.git
     cd semantic_aiortc/
+    git submodule update --init --recursive
     python3 setup.py install
 
 Run with docker:
@@ -63,6 +64,7 @@ Clone this repository:
 
    git clone https://github.com/LABORA-INF-UFG/semantic_aiortc.git
    cd semantic_aiortc/
+   git submodule update --init --recursive
 
 Install docker and docker-compose, then run:
 

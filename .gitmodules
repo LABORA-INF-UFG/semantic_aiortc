@@ -1,0 +1,3 @@
+[submodule "src/aiortc/custom/models/srgan"]
+	path = src/aiortc/custom/models/srgan
+	url = https://github.com/LABORA-INF-UFG/srgan
