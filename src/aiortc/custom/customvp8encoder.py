@@ -6,9 +6,7 @@ from PIL import Image
 from av import VideoFrame
 
 class CustomVp8Encoder(Vp8Encoder):
-    ROLE = None
     SAVE_FRAMES = None
-    FRAME_NUMBER = 0
     RESIZE_TO = None #(64, 64)  # (width, height)
 
     def resize_frame(self, frame):
@@ -35,10 +33,10 @@ class CustomVp8Encoder(Vp8Encoder):
                 os.makedirs(self.SAVE_FRAMES, exist_ok=True)
 
                 # Save the frame before encoding
-                filename = f"{self.SAVE_FRAMES}/frame_{self.FRAME_NUMBER}.png"
+                time_str = f"{frame.time:.2f}".replace('.', '_') if frame.time is not None else "none"
+                filename = os.path.join(self.SAVE_FRAMES, f"{time_str}-{frame.pts}.png")
                 frame.to_image().save(filename)
-                print(f"Saved frame as {filename}")
-                self.FRAME_NUMBER += 1
+                print(f"Saved frame as {filename} | {frame.pts} | {frame.time}")
             except Exception as e:
                 print(f"Failed to save frame: {e}")
 

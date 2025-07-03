@@ -24,6 +24,7 @@ venv.bak/
 /examples/videostream-cli/videos
 /examples/videostream-cli/*.mp4
 /examples/videostream-cli/*.webm
+/examples/videostream-cli/reuniao
 *.png
 
 # Models

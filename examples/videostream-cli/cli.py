@@ -116,26 +116,24 @@ async def run(pc, player, recorder, signaling, role):
 
         # Handle video tracks and extract frames if role is "answer"
         if track.kind == "video":
-
-            if args.extract_frames:
-                if role == "offer":
-                     CustomVp8Encoder.SAVE_FRAMES = args.extract_frames
-                elif role == "answer":
-                    ef_track = ExtractFramesTrack(track, output_dir=args.extract_frames)
-                    recorder.addTrack(ef_track)
-            
-            if role == "answer":
-                # Add upscaler track
-                up_track = UpscaleFramesTrack(track)
-                recorder.addTrack(up_track)
-
+            # Check role
+            if role == "offer":
+                if args.extract_frames:
+                    CustomVp8Encoder.SAVE_FRAMES = args.extract_frames
+            elif role == "answer":
+                if args.no_upscale:
+                    if args.extract_frames:
+                        # Add ExtractFrames track
+                        ef_track = ExtractFramesTrack(track, output_dir=args.extract_frames)
+                        recorder.addTrack(ef_track)
+                else:
+                    # Add Upscaler track
+                    up_track = UpscaleFramesTrack(track, args.extract_frames)
+                    recorder.addTrack(up_track)
         else:
             # Add audio tracks directly to the recorder
             recorder.addTrack(track)
 
-    # Set up the encoder SAVE_FRAMES option
-    CustomVp8Encoder.SAVE_FRAMES = (role == "offer" and args.extract_frames is not None)
-    CustomVp8Encoder.ROLE = role
     # Apply traffic control rules (not tested yet)
     if args.interface:
         if args.bandwidth:
@@ -206,6 +204,9 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--delay", help="Set network delay (e.g., 100ms, 200ms)"
+    )
+    parser.add_argument(
+        "--no-upscale", help="Disable frame upscaling", action="store_true"
     )
     add_signaling_arguments(parser)
     args = parser.parse_args()

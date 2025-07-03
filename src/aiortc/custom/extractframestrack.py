@@ -13,7 +13,6 @@ class ExtractFramesTrack(MediaStreamTrack):
         self.output_dir = os.path.expanduser(output_dir)
         os.makedirs(self.output_dir, exist_ok=True) 
         print(f"Extracting frames to directory: {output_dir}")
-        self.frame_counter = 0 
 
     async def recv(self) -> VideoFrame:
         # Receive the next frame from the original track
@@ -22,10 +21,10 @@ class ExtractFramesTrack(MediaStreamTrack):
         # Save the frame as a PNG image
         if isinstance(frame, VideoFrame):
             try:
-                filename = os.path.join(self.output_dir, f"frame_{self.frame_counter}.png")
+                time_str = f"{frame.time:.2f}".replace('.', '_') if frame.time is not None else "none"
+                filename = os.path.join(self.output_dir, f"{time_str}-{frame.pts}.png")
                 frame.to_image().save(filename)
-                print(f"Saved frame as {filename}")
-                self.frame_counter += 1
+                print(f"Saved frame as {filename} | {frame.pts} | {frame.time}")
             except Exception as e:
                 print(f"Failed to save frame: {e}")
 
