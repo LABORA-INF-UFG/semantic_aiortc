@@ -15,7 +15,7 @@ This example also illustrates how to use a MediaRecorder to capture media to a
 file and how to use custom tracks to handle encoding and decoding media.
 
 Make sure that you have followed the installation instructions in the
-`README <../README.rst>`_ file.:
+`README <../../README.rst>`_ file.:
 
 Download sample video:
 -------------------

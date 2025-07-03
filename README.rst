@@ -66,13 +66,13 @@ Clone this repository:
    cd semantic_aiortc/
    git submodule update --init --recursive
 
-Install SR-GAN. See the README at:
-   ``src/aiortc/custom/models/srgan/README.md``
+Install SR-GAN. Check the `README <src/aiortc/custom/models/srgan/README.md>`_ for detailed instructions.
 
 (Recommended) Build and install the `semantic_aiortc` files:
+
 .. code:: bash
 
-    python3 setup.py install
+   python3 setup.py install
    
 (Alternative option) Install docker and docker-compose, then run:
 
@@ -84,7 +84,7 @@ Install SR-GAN. See the README at:
 Test installation
 ~~~~~~~~~~~~~~~~~
 Run ``videostream-cli`` example to validate `semantic_aiortc` installation. 
-Check ``examples/videostream-cli/README`` for detailed information.
+Check `README <examples/videostream-cli/README.rst>`_ for detailed information.
 
 Get a sample video to use as input:
 
