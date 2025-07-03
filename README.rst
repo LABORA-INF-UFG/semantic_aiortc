@@ -66,7 +66,15 @@ Clone this repository:
    cd semantic_aiortc/
    git submodule update --init --recursive
 
-Install docker and docker-compose, then run:
+Install SR-GAN. See the README at:
+   ``src/aiortc/custom/models/srgan/README.md``
+
+(Recommended) Build and install the `semantic_aiortc` files:
+.. code:: bash
+
+    python3 setup.py install
+   
+(Alternative option) Install docker and docker-compose, then run:
 
 .. code:: bash
 
@@ -75,7 +83,8 @@ Install docker and docker-compose, then run:
 
 Test installation
 ~~~~~~~~~~~~~~~~~
-Run ``videostream-cli`` example to validate aiortc installation.
+Run ``videostream-cli`` example to validate `semantic_aiortc` installation. 
+Check ``examples/videostream-cli/README`` for detailed information.
 
 Get a sample video to use as input:
 
@@ -87,13 +96,13 @@ Run the ``offer`` with the downloaded video as input:
 
 .. code:: bash
 
-    python3 cli.py offer --play-from input.mp4 --extract-frames sent_frames --signaling unix-socket --signaling-path /tmp/test.sock --resize-to 64x64
+   python3 cli.py offer --play-from input.mp4 --signaling unix-socket --signaling-path /tmp/test.sock --resize-to 64x64 --extract-frames sent_frames
 
 On a different terminal instance, run the ``answer`` with the output video name:
 
 .. code:: bash
 
-    python3 cli.py answer --record-to output.mp4 --extract-frames received_frames --signaling unix-socket --signaling-path /tmp/test.sock
+   python3 cli.py answer --record-to output.mp4 --signaling unix-socket --signaling-path /tmp/test.sock --extract-frames upscaled_frames --no-upscale
 
 It is possible to select specific codecs to stream. Check the options with ``python3 cli.py --help``.
 
