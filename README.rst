@@ -66,9 +66,9 @@ Clone this repository:
    cd semantic_aiortc/
    git submodule update --init --recursive
 
-Install SR-GAN. Check the `README <src/aiortc/custom/models/srgan/README.md>`_ for detailed instructions.
+Install SR-GAN. Check the `README <https://github.com/LABORA-INF-UFG/srgan?tab=readme-ov-file#installation>`_ for detailed instructions.
 
-(Recommended) Build and install the `semantic_aiortc` files:
+**(Recommended)** Build and install the `semantic_aiortc` files:
 
 .. code:: bash
 
