@@ -62,11 +62,6 @@ class UpscaleFramesTrack(MediaStreamTrack):
             upscaled_frame.time_base = frame.time_base
             frame = upscaled_frame
 
-            # Save or process upscaled image as needed
-            # gen_pil = Image.fromarray(gen_img)
-            # filename = os.path.join(self.output_dir, f"upscaled_{self.frame_counter}.png")
-            # gen_pil.save(filename)
-
             end_total = time.time()
             print(f"Upscaling took {end_upscale - start_upscale:.3f} seconds, total recv took {end_total - start_total:.3f} seconds")
         except Exception as e:
@@ -83,4 +78,4 @@ class UpscaleFramesTrack(MediaStreamTrack):
             time_str = f"{frame.time:.2f}".replace('.', '_') if frame.time is not None else "none"
             filename = os.path.join(self.output_dir, f"{time_str}-{frame.pts}.png")
             frame.to_image().save(filename)
-            print(f"Saved frame as {filename}")
+            print(f"Saved frame as {filename} | {frame.pts} | {frame.time}")
