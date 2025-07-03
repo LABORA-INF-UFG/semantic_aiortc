@@ -121,10 +121,8 @@ Typical Usage:
 ------------------
 This section shows the typical commands used for experiments with this CLI. 
 
-- The sender (offer) command streams a video file, resizes it to match SR-GAN requirements, 
-and saves each sent frame as a PNG image. 
-- The receiver (answer) command records the received (upscaled) video to a file and also 
-saves each upscaled frame as a PNG image. 
+- The sender (offer) command streams a video file, resizes it to match SR-GAN requirements, and saves each sent frame as a PNG image. 
+- The receiver (answer) command records the received (upscaled) video to a file and also saves each upscaled frame as a PNG image. 
 
 These commands demonstrate a full pipeline with both frame extraction and upscaling enabled.
 
