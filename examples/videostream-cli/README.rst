@@ -117,21 +117,25 @@ Check all available options with:
    $ python3 cli.py --help
 
 
-LAST SECTION
+Typical Usage:
 ------------------
 This section shows the typical commands used for experiments with this CLI. 
+
 - The sender (offer) command streams a video file, resizes it to match SR-GAN requirements, 
 and saves each sent frame as a PNG image. 
 - The receiver (answer) command records the received (upscaled) video to a file and also 
 saves each upscaled frame as a PNG image. 
 
 These commands demonstrate a full pipeline with both frame extraction and upscaling enabled.
+
 At sender side:
+
 .. code-block:: console
 
    $ python3 cli.py offer --play-from input.mp4 --signaling unix-socket --signaling-path /tmp/test.sock --resize-to 64x64 --extract-frames sent_frames
 
 At receiver side:
+
 .. code-block:: console
 
    $ python3 cli.py answer --record-to output.mp4 --signaling unix-socket --signaling-path /tmp/test.sock --extract-frames upscaled_frames
