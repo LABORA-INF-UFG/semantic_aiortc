@@ -24,21 +24,26 @@ class CustomVp8Encoder(Vp8Encoder):
         return new_frame
 
     def encode(self, frame, force_keyframe=False):
-        if(self.RESIZE_TO):
-            frame = self.resize_frame(frame)
+        try:
+            #save hr frame
+            os.makedirs("hr", exist_ok=True)
+            time_str = f"{frame.time:.2f}".replace('.', '_') if frame.time is not None else "none"
+            filename = os.path.join("hr", f"{time_str}-{frame.pts}.png")
+            frame.to_image().save(filename)
+            if(self.RESIZE_TO):
+                frame = self.resize_frame(frame)
 
-        if self.SAVE_FRAMES:
-            try:
-                # Ensure the directory exists
-                os.makedirs(self.SAVE_FRAMES, exist_ok=True)
+        
+            # Ensure the directory exists
+            os.makedirs("lr", exist_ok=True)
 
-                # Save the frame before encoding
-                time_str = f"{frame.time:.2f}".replace('.', '_') if frame.time is not None else "none"
-                filename = os.path.join(self.SAVE_FRAMES, f"{time_str}-{frame.pts}.png")
-                frame.to_image().save(filename)
-                print(f"Saved frame as {filename} | {frame.pts} | {frame.time}")
-            except Exception as e:
-                print(f"Failed to save frame: {e}")
+            # Save the frame before encoding
+            time_str = f"{frame.time:.2f}".replace('.', '_') if frame.time is not None else "none"
+            filename = os.path.join("lr", f"{time_str}-{frame.pts}.png")
+            frame.to_image().save(filename)
+            # print(f"Saved frame as {filename} | {frame.pts} | {frame.time}")
+        except Exception as e:
+            print(f"Failed to save frame: {e}")
 
         # Proceed with encoding
         return super().encode(frame, force_keyframe)

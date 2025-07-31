@@ -14,7 +14,7 @@ class UpscaleFramesTrack(MediaStreamTrack):
     A MediaStreamTrack that inputs video frames to SRGAN model, upscales them, and saves the upscaled images.
     """
 
-    def __init__(self, track: MediaStreamTrack, output_dir: str = None):
+    def __init__(self, track: MediaStreamTrack, output_dir: str = "generated"):
         super().__init__()
         self.track = track
         self.output_dir = None
@@ -24,7 +24,7 @@ class UpscaleFramesTrack(MediaStreamTrack):
             print(f"Saving upscaled frames to directory: {output_dir}")
         # Init SRGAN model
         self.srgan = SRGAN()
-        self.srgan.generator.load_weights("/home/elton/Repositories/aiortc/src/aiortc/custom/models/srgan/saved_model/generator_final_64x64.weights.h5")
+        self.srgan.generator.load_weights("/home/elton/Repositories/aiortc/src/aiortc/custom/models/srgan/saved_model/generator_final_64_to_256.weights.h5")
         # Warm up the model with a dummy input
         dummy_input = np.zeros((1, 64, 64, 3), dtype=np.float32)  # Adjust shape to your model's input
         _ = self.srgan.generator.predict(dummy_input)
@@ -90,4 +90,4 @@ class UpscaleFramesTrack(MediaStreamTrack):
             time_str = f"{frame.time:.2f}".replace('.', '_') if frame.time is not None else "none"
             filename = os.path.join(self.output_dir, f"{time_str}-{frame.pts}.png")
             frame.to_image().save(filename)
-            print(f"Saved frame as {filename} | {frame.pts} | {frame.time}")
+            # print(f"Saved frame as {filename} | {frame.pts} | {frame.time}")
