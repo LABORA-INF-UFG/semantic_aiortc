@@ -118,6 +118,7 @@ async def run(pc, player, recorder, signaling, role):
         if track.kind == "video":
             # Check role
             if role == "offer":
+                CustomVp8Encoder.SAVE_FRAME_SIZE = True
                 if args.extract_frames:
                     CustomVp8Encoder.SAVE_FRAMES = args.extract_frames
             elif role == "answer":
@@ -128,7 +129,7 @@ async def run(pc, player, recorder, signaling, role):
                         recorder.addTrack(ef_track)
                 else:
                     # Add Upscaler track
-                    up_track = UpscaleFramesTrack(track, args.extract_frames)
+                    up_track = UpscaleFramesTrack(track, args.extract_frames, args.model)
                     recorder.addTrack(up_track)
         else:
             # Add audio tracks directly to the recorder
@@ -207,6 +208,9 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--no-upscale", help="Disable frame upscaling", action="store_true"
+    )
+    parser.add_argument(
+        "--model", help="Model to use for upscaling (e.g., 64-256, 256-1024)"
     )
     add_signaling_arguments(parser)
     args = parser.parse_args()
