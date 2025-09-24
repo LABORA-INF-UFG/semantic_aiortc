@@ -26,28 +26,6 @@ class CustomVp8Encoder(Vp8Encoder):
         return new_frame
 
     def encode(self, frame, force_keyframe=False):
-<<<<<<< Updated upstream
-        try:
-            #save hr frame
-            os.makedirs("hr", exist_ok=True)
-            time_str = f"{frame.time:.2f}".replace('.', '_') if frame.time is not None else "none"
-            filename = os.path.join("hr", f"{time_str}-{frame.pts}.png")
-            frame.to_image().save(filename)
-            if(self.RESIZE_TO):
-                frame = self.resize_frame(frame)
-
-        
-            # Ensure the directory exists
-            os.makedirs("lr", exist_ok=True)
-
-            # Save the frame before encoding
-            time_str = f"{frame.time:.2f}".replace('.', '_') if frame.time is not None else "none"
-            filename = os.path.join("lr", f"{time_str}-{frame.pts}.png")
-            frame.to_image().save(filename)
-            # print(f"Saved frame as {filename} | {frame.pts} | {frame.time}")
-        except Exception as e:
-            print(f"Failed to save frame: {e}")
-=======
         if self.RESIZE_TO:
             frame = self.resize_frame(frame)
         
@@ -70,7 +48,6 @@ class CustomVp8Encoder(Vp8Encoder):
                 print(f"Saved frame as {filename} | {frame.pts} | {frame.time}")
             except Exception as e:
                 print(f"Failed to save frame: {e}")
->>>>>>> Stashed changes
 
         return payloads, timestamp
     
